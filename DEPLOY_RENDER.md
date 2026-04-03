@@ -24,6 +24,21 @@ git remote set-url origin https://github.com/jacoenix/tucheck.git
 - New + → Blueprint or Web Service
 - Connect the GitHub repo `jacoenix/tucheck`
 - Render should detect `render.yaml`
+- If you configure it manually, use the commands below
+
+## Manual Render commands
+
+Build Command:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start Command:
+
+```bash
+gunicorn --bind 0.0.0.0:$PORT 'juror_paircheck.web:create_app()'
+```
 
 ## 3. Set environment variables
 
