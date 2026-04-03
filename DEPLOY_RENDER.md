@@ -37,7 +37,7 @@ pip install -r requirements.txt
 Start Command:
 
 ```bash
-gunicorn --bind 0.0.0.0:$PORT 'juror_paircheck.web:create_app()'
+gunicorn --bind 0.0.0.0:$PORT wsgi:app
 ```
 
 ## 3. Set environment variables
