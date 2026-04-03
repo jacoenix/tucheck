@@ -1,0 +1,26 @@
+[project]
+name = "juror-matcher-paircheck"
+version = "0.1.0"
+description = "Pairwise applicant-juror conflict check using reposiTUm heuristics"
+requires-python = ">=3.11"
+dependencies = [
+  "requests>=2.32",
+  "beautifulsoup4>=4.12",
+  "openpyxl>=3.1",
+  "flask>=3.0",
+  "gunicorn>=22.0"
+]
+
+[project.scripts]
+juror-paircheck = "juror_paircheck.cli:main"
+juror-paircheck-web = "juror_paircheck.web:main"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

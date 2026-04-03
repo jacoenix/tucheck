@@ -1,0 +1,3 @@
+[console_scripts]
+juror-paircheck = juror_paircheck.cli:main
+juror-paircheck-web = juror_paircheck.web:main

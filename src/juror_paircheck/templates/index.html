@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TUcheck</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='tuw-logo.png') }}?v=2">
+  <link rel="shortcut icon" href="{{ url_for('static', filename='tuw-logo.png') }}?v=2">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='tuw-logo.png') }}?v=2">
+  <style>
+    :root {
+      --tuw-blue: #0055a4;
+      --tuw-blue-dark: #003e7a;
+      --bg: #f6f8fb;
+      --border: #d0d7de;
+      --text: #1b1f23;
+      --muted: #57606a;
+      --good-bg: #edf9f0;
+      --good-text: #116329;
+      --warn-bg: #fff8e1;
+      --warn-text: #8a5a00;
+      --bad-bg: #ffebe9;
+      --bad-text: #cf222e;
+      --shadow: 0 10px 30px rgba(0, 62, 122, 0.08);
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 2rem auto; max-width: 1100px; padding: 0 1rem 3rem; background: var(--bg); color: var(--text); }
+    .header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.4rem; }
+    .logo-wrap { display: flex; align-items: flex-start; gap: 0.9rem; }
+    .logo-mark { width: 72px; height: auto; display: block; }
+    .brand { display: flex; flex-direction: column; justify-content: center; }
+    .brand-main { color: var(--tuw-blue); font-weight: 800; font-size: 1.8rem; line-height: 1.05; }
+    .brand-sub { color: var(--tuw-blue); font-weight: 700; font-size: 1rem; margin-top: 0.2rem; }
+    .brand-note { color: var(--muted); margin: 0.35rem 0 0; }
+    .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; align-items: stretch; }
+    .card { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; box-shadow: var(--shadow); }
+    textarea, input[type=text], input[type=number] { width: 100%; box-sizing: border-box; padding: 0.7rem; border: 1px solid var(--border); border-radius: 10px; }
+    textarea { min-height: 250px; font-family: ui-monospace, SFMono-Regular, monospace; }
+    button, .button { background: var(--tuw-blue); color: white; border: 0; border-radius: 10px; padding: 0.8rem 1rem; text-decoration: none; display: inline-block; cursor: pointer; }
+    button:hover, .button:hover { background: var(--tuw-blue-dark); }
+    button[disabled] { opacity: 0.7; cursor: progress; }
+    .stack-form { display: flex; flex-direction: column; flex: 1; }
+    .toolbar { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+    .toolbar.align-bottom { margin-top: auto; padding-top: 1rem; }
+    .error { background: var(--bad-bg); color: var(--bad-text); border: 1px solid #ff818266; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    .good { color: var(--good-text); font-weight: 700; }
+    .bad { color: var(--bad-text); font-weight: 700; }
+    .muted { color: var(--muted); }
+    .hits { margin-top: 1rem; padding-left: 1.2rem; }
+    .hits li { margin-bottom: 0.75rem; }
+    .hits-meta { color: var(--muted); font-size: 0.92rem; }
+    .hit-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .hit-badge, .status-pill { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .hit-badge.pub { background: #e7f0ff; color: #0b4ea2; }
+    .hit-badge.supervision { background: #fff2cc; color: #8a5a00; }
+    .hit-badge.inst { background: #eef7ea; color: #2f6b2f; }
+    .hit-badge.other { background: #f1f3f5; color: #495057; }
+    .status-pill.good { background: var(--good-bg); color: var(--good-text); }
+    .status-pill.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .status-pill.bad { background: var(--bad-bg); color: var(--bad-text); }
+    input[type=file] { margin: 0.5rem 0 1rem; }
+    label { display: block; font-weight: 600; margin: 0.75rem 0 0.35rem; }
+    .allocation-card { margin-top: 1rem; overflow: hidden; }
+    .allocation-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+    .allocation-hero { margin-top: 1rem; padding: 1rem; border-radius: 16px; background: linear-gradient(135deg, #eef5ff, #f7fbff); border: 1px solid #d9e8ff; }
+    .allocation-hero-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .allocation-hero strong { font-size: 1.05rem; }
+    .metric-grid { display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+    .metric { background: white; border: 1px solid #dbe7f5; border-radius: 14px; padding: 0.85rem; }
+    .metric-label { color: var(--muted); font-size: 0.82rem; margin-bottom: 0.2rem; }
+    .metric-value { font-size: 1.35rem; font-weight: 800; color: var(--tuw-blue-dark); }
+    .progress-wrap { margin-top: 0.8rem; }
+    .progress-meta { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .progress-bar { height: 12px; background: #dde7f3; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #0f62c2, #25a0ff); border-radius: 999px; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+    .name-pill { background: #f2f6fb; border: 1px solid #d8e2ee; border-radius: 999px; padding: 0.35rem 0.7rem; font-size: 0.9rem; }
+    .note-grid { display: grid; grid-template-columns: repeat(2, minmax(240px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+    .note-card { background: #fbfdff; border: 1px solid #e1e8f0; border-radius: 12px; padding: 0.85rem; color: var(--muted); }
+    .loading-box { display: none; margin-top: 1rem; border: 1px solid #d9e8ff; background: linear-gradient(135deg, #eef5ff, #f8fbff); border-radius: 14px; padding: 0.95rem 1rem; }
+    .loading-box.active { display: block; }
+    .loading-title { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; color: var(--tuw-blue-dark); }
+    .spinner { width: 16px; height: 16px; border: 2px solid #b8d4fb; border-top-color: var(--tuw-blue); border-radius: 50%; animation: spin 0.9s linear infinite; }
+    .loading-steps { margin: 0.75rem 0 0; padding-left: 1.1rem; color: var(--muted); }
+    .loading-steps li { margin: 0.35rem 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .header { align-items: flex-start; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
+      .note-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo-wrap">
+      <img class="logo-mark" src="{{ url_for('static', filename='tuw-logo.png') }}" alt="TU Wien Logo">
+      <div class="brand">
+        <div class="brand-main">TU Wien</div>
+        <div class="brand-sub">Forschungsförderung</div>
+        <p class="brand-note">TUcheck</p>
+      </div>
+    </div>
+  </div>
+
+  {% for error in errors %}
+    <div class="error">{{ error }}</div>
+  {% endfor %}
+
+  <div class="grid">
+    <div class="card">
+      <h2>1) Datei prüfen</h2>
+      <p class="muted">CSV oder XLSX hochladen. Benötigt werden nur Vorname/Nachname von Bewerber und Juror. Die Spalten <strong>Befangenheit</strong> und <strong>Treffer</strong> ergänzt das Tool selbst.</p>
+      <form id="batch-form" class="stack-form" action="/check-file" method="post" enctype="multipart/form-data">
+        <label><strong>Datei hochladen</strong></label>
+        <input type="file" name="file" accept=".csv,.xlsx">
+        <div class="toolbar align-bottom">
+          <button id="batch-submit" type="submit">Datei prüfen</button>
+        </div>
+        <div id="batch-loading" class="loading-box" aria-live="polite">
+          <div class="loading-title"><span class="spinner"></span> Vorgang läuft gerade</div>
+        </div>
+      </form>
+
+      {% if batch_result %}
+        <hr>
+        <h3>Ergebnis</h3>
+        <p>Zeilen geprüft: <strong>{{ batch_result.rows }}</strong></p>
+        <p>Befangenheit = Ja: <strong>{{ batch_result.yes_count }}</strong></p>
+        <p class="muted">Die Ausgabedatei enthält die ergänzten Spalten <strong>Befangenheit</strong> und <strong>{{ batch_result.hits_column }}</strong>.</p>
+        <div class="toolbar">
+          <a class="button" href="/download?path={{ batch_result.download_path|urlencode }}&filename={{ batch_result.filename|urlencode }}">Geprüfte Datei herunterladen</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>2) Einzel-Checker</h2>
+      <p class="muted">Direkt einen einzelnen Bewerber/Juror-Fall überprüfen.</p>
+      <form id="single-form" class="stack-form" action="/single-check" method="post">
+        <label>Vollständiger Name Bewerber</label>
+        <input type="text" name="applicant_name" placeholder="Vollständigen Namen eingeben" value="{{ applicant_name }}">
+        <label>Vollständiger Name Juror</label>
+        <input type="text" name="juror_name" placeholder="Vollständigen Namen eingeben" value="{{ juror_name }}">
+        <div class="toolbar align-bottom">
+          <button id="single-submit" type="submit">Einzeln prüfen</button>
+        </div>
+        <div id="single-loading" class="loading-box" aria-live="polite">
+          <div class="loading-title"><span class="spinner"></span> Vorgang läuft gerade</div>
+        </div>
+      </form>
+
+      {% if single_result %}
+        <hr>
+        <h3>Einzelergebnis</h3>
+        <p><strong>{{ single_result.applicant }}</strong> ↔ <strong>{{ single_result.juror }}</strong></p>
+        <p>Befangenheit:
+          {% if single_result.conflict == 'Ja' %}
+            <span class="bad">Ja</span>
+          {% else %}
+            <span class="good">Nein</span>
+          {% endif %}
+        </p>
+        {% if single_result.hits %}
+          <h4><strong>{{ single_result.hits|length }} Treffer</strong></h4>
+          <ul class="hits">
+            {% for hit in single_result.hits %}
+              <li>
+                <div class="hit-head">
+                  {% if hit.kind == 'publication' or '/handle/' in hit.url %}
+                    <span class="hit-badge pub">Publikation</span>
+                  {% elif hit.kind == 'supervision' %}
+                    <span class="hit-badge supervision">Betreuung</span>
+                  {% elif hit.kind == 'institute' or '/cris/uuid/' in hit.url %}
+                    <span class="hit-badge inst">Institut</span>
+                  {% else %}
+                    <span class="hit-badge other">Treffer</span>
+                  {% endif %}
+                  <a href="{{ hit.url }}" target="_blank" rel="noreferrer">{{ hit.title }}</a>
+                </div>
+                <div class="hits-meta">{{ hit.authors_text }}</div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>{{ single_result.reason }}</p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card allocation-card">
+    <div class="allocation-head">
+      <div>
+        <h2>3) Zuteilung erstellen</h2>
+        <p class="muted">Teilt den Bewerber_innen anhand ihres Forschungsbereichs passende Juroren ohne Befangenheit zu.</p>
+      </div>
+    </div>
+
+    <form id="allocation-form" action="/allocate" method="post" enctype="multipart/form-data">
+      <label><strong>Bewerberliste</strong></label>
+      <input type="file" name="applicant_file" accept=".csv,.xlsx">
+      <label><strong>Jurorenliste</strong></label>
+      <input type="file" name="juror_file" accept=".csv,.xlsx">
+      <label><strong>Anzahl Juroren für diese Runde</strong></label>
+      <input type="number" name="juror_count" min="1" step="1" placeholder="z. B. 6">
+      <div class="toolbar">
+        <button id="allocation-submit" type="submit">Zuteilung erstellen</button>
+      </div>
+      <div id="allocation-loading" class="loading-box" aria-live="polite">
+        <div class="loading-title"><span class="spinner"></span> Vorgang läuft gerade</div>
+      </div>
+    </form>
+
+    {% if allocation_result %}
+      <hr>
+      <div class="allocation-hero">
+        <div class="allocation-hero-top">
+          <div>
+            <div class="muted">Zuteilungsergebnis</div>
+            <strong>Abschnitt 3 abgeschlossen</strong>
+          </div>
+          {% if allocation_result.status == 'vollständig' %}
+            <span class="status-pill good">vollständig konfliktfrei</span>
+          {% elif allocation_result.status == 'teilweise' %}
+            <span class="status-pill warn">teilweise zugeteilt</span>
+          {% else %}
+            <span class="status-pill bad">keine Zuteilung</span>
+          {% endif %}
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>Abdeckung</span>
+            <strong>{{ allocation_result.coverage_pct }}%</strong>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ allocation_result.coverage_pct }}%;"></div>
+          </div>
+        </div>
+
+        {% if allocation_result.selected_jurors %}
+          <div class="pill-list">
+            {% for juror in allocation_result.selected_jurors %}
+              <span class="name-pill">{{ juror }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="toolbar">
+        <a class="button" href="/download?path={{ allocation_result.download_path|urlencode }}&filename={{ allocation_result.filename|urlencode }}">Zuteilung herunterladen</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <script>
+    (function () {
+      const forms = [
+        { form: document.getElementById('batch-form'), loading: document.getElementById('batch-loading'), button: document.getElementById('batch-submit'), busyText: 'Prüfung läuft…' },
+        { form: document.getElementById('single-form'), loading: document.getElementById('single-loading'), button: document.getElementById('single-submit'), busyText: 'Prüfung läuft…' },
+        { form: document.getElementById('allocation-form'), loading: document.getElementById('allocation-loading'), button: document.getElementById('allocation-submit'), busyText: 'Zuteilung läuft…' },
+      ];
+      for (const item of forms) {
+        if (!item.form || !item.loading || !item.button) continue;
+        item.form.addEventListener('submit', function () {
+          item.loading.classList.add('active');
+          item.button.disabled = true;
+          item.button.textContent = item.busyText;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

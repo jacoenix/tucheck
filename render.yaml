@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: tucheck
+    env: python
+    plan: free
+    buildCommand: pip install -e .
+    startCommand: gunicorn --bind 0.0.0.0:$PORT 'juror_paircheck.web:create_app()'
+    envVars:
+      - key: BASIC_AUTH_USER
+        sync: false
+      - key: BASIC_AUTH_PASSWORD
+        sync: false
